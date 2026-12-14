@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finowings | Executive BI & Attribution Dashboard (Sample Demo)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen">
+  <!-- Executive Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#0b1f3a]/95 backdrop-blur-md text-white border-b border-blue-900/60 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm shadow-md">
+          FW
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Finowings BI & Attribution</h1>
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40">
+              Sample Data Demo
+            </span>
+          </div>
+          <p class="text-xs text-blue-200/90">GA4 + CRM + Authorised Partner Revenue Pipeline</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="md:hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40">
+          Sample Data
+        </span>
+        <button id="exportCsvBtn" type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          Export CSV Report
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Toast Notification -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-40 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastText">CSV report downloaded.</span>
+    </div>
+
+    <!-- Illustrative Notice + Filter Bar -->
+    <section class="glass-card rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label for="categoryFilter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Category</label>
+          <select id="categoryFilter" class="text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">All Categories</option>
+            <option value="Stock Market">Stock Market</option>
+            <option value="Mutual Funds">Mutual Funds</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Courses">Courses</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sourceFilter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Traffic Source</label>
+          <select id="sourceFilter" class="text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">All Sources</option>
+            <option value="Google Organic">Google Organic</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Meta Ads">Meta Ads</option>
+            <option value="Direct">Direct</option>
+          </select>
+        </div>
+
+        <button id="resetBtn" type="button"
+          class="px-3.5 py-2 text-xs font-semibold text-blue-700 hover:text-blue-900 bg-blue-50/70 hover:bg-blue-100 rounded-xl transition">
+          Reset Filters
+        </button>
+      </div>
+
+      <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 max-w-xl">
+        <strong>Strict Attribution Rule:</strong> All numbers shown are <strong>illustrative sample data</strong>. Outbound/CTA clicks (<code class="bg-white/80 px-1 rounded">GA4</code>) measure intent only and are never counted as Verified Accounts or Revenue (<code class="bg-white/80 px-1 rounded">CRM + Partner Reports</code>).
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">Monthly Visitors</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">GA4</span>
+        </div>
+        <p id="kpiVisitors" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5 tracking-tight">48,000</p>
+        <p class="text-[11px] text-slate-400 mt-1">Unique active users (Sample)</p>
+      </div>
+
+      <div class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">Outbound / CTA Clicks</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">GA4 Intent</span>
+        </div>
+        <p id="kpiClicks" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-2.5 tracking-tight">3,120</p>
+        <p class="text-[11px] text-amber-700 font-medium mt-1">Intent only — not accounts</p>
+      </div>
+
+      <div class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">Total Leads</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">CRM</span>
+        </div>
+        <p id="kpiLeads" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5 tracking-tight">620</p>
+        <p id="kpiLeadRate" class="text-[11px] text-slate-500 mt-1">1.29% visitor-to-lead (Sample)</p>
+      </div>
+
+      <div class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">Qualified Leads</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">CRM Verified</span>
+        </div>
+        <p id="kpiQualified" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-2.5 tracking-tight">385</p>
+        <p id="kpiQualRate" class="text-[11px] text-slate-500 mt-1">62.1% qualification rate (Sample)</p>
+      </div>
+
+      <div class="rounded-2xl bg-gradient-to-br from-[#0b1f3a] via-[#13325c] to-[#1d4ed8] text-white p-5 shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-blue-100">Attributed Revenue</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-white">Partner + CRM</span>
+        </div>
+        <p id="kpiRevenue" class="text-2xl sm:text-3xl font-extrabold mt-2.5 tracking-tight">₹3,42,000</p>
+        <p id="kpiAccounts" class="text-[11px] text-blue-200 mt-1">118 verified accounts/sales (Sample)</p>
+      </div>
+    </section>
+
+    <!-- Visual Funnel Progression Bar -->
+    <section class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold text-slate-900">End-to-End Funnel Conversion Snapshot (Sample Data)</h2>
+        <span class="text-xs text-slate-500">Shows drop-off from raw clicks to verified outcomes</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500">1. Visitors</p>
+          <p id="fVisitors" class="text-base font-extrabold text-slate-900 mt-0.5">48,000</p>
+          <p class="text-[10px] text-slate-400">100%</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500">2. Intent Clicks</p>
+          <p id="fClicks" class="text-base font-extrabold text-slate-700 mt-0.5">3,120</p>
+          <p id="fClickPct" class="text-[10px] text-slate-400">6.5% of visitors</p>
+        </div>
+        <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-100">
+          <p class="text-[11px] font-semibold text-indigo-700">3. Total Leads</p>
+          <p id="fLeads" class="text-base font-extrabold text-indigo-900 mt-0.5">620</p>
+          <p id="fLeadPct" class="text-[10px] text-indigo-600">19.9% of clicks</p>
+        </div>
+        <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200">
+          <p class="text-[11px] font-semibold text-emerald-700">4. Qualified Leads</p>
+          <p id="fQual" class="text-base font-extrabold text-emerald-800 mt-0.5">385</p>
+          <p id="fQualPct" class="text-[10px] text-emerald-700">62.1% of leads</p>
+        </div>
+        <div class="bg-blue-50/80 rounded-xl p-3 border border-blue-200 col-span-2 sm:col-span-1">
+          <p class="text-[11px] font-semibold text-blue-800">5. Verified Accts/Sales</p>
+          <p id="fAccts" class="text-base font-extrabold text-[#0b1f3a] mt-0.5">118</p>
+          <p id="fAcctPct" class="text-[10px] text-blue-700">30.6% of qualified</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Category-Wise Performance (Sample)</h2>
+            <p class="text-xs text-slate-500">Total Leads vs. Qualified Leads across 4 Finowings verticals</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400">CRM + GA4</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Source-Wise Attributed Revenue (Sample)</h2>
+            <p class="text-xs text-slate-500">Settled INR revenue by acquisition channel</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400">Partner + CRM</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="sourceChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tables Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Top Pages & Blogs (Sample Data)</h2>
+            <p class="text-xs text-slate-500">Page-level contribution to Qualified Leads & Revenue</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 bg-slate-50/90">
+                <th class="py-2.5 px-3 rounded-tl-lg">Page / Path</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3 text-right">Visitors</th>
+                <th class="py-2.5 px-3 text-right">Qual. Leads</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-lg">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="pageTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Partner-Wise Attribution (Sample Data)</h2>
+            <p class="text-xs text-slate-500">Separates GA4 Outbound Clicks from Verified Accounts</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 bg-slate-50/90">
+                <th class="py-2.5 px-3 rounded-tl-lg">Partner / Vertical</th>
+                <th class="py-2.5 px-3 text-right">Clicks (GA4)</th>
+                <th class="py-2.5 px-3 text-right">Verified Accts</th>
+                <th class="py-2.5 px-3 text-right">Conv. %</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-lg">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="partnerTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-xs text-slate-500 border-t border-slate-200 pt-4 flex flex-wrap items-center justify-between gap-2">
+      <span><strong>Disclaimer:</strong> All figures are illustrative sample data only — live deployment requires GA4, CRM, and authorised partner feeds.</span>
+      <span>Finowings Assessment — Task 8 BI Demo</span>
+    </footer>
+  </main>
+
+  <script>
+    const formatINR = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+    const formatNum = (n) => Math.round(n).toLocaleString("en-IN");
+
+    const sampleRecords = [
+      { category: "Stock Market", source: "Google Organic", visitors: 8500, clicks: 540, leads: 95, qualified: 60, accounts: 22, revenue: 33000 },
+      { category: "Stock Market", source: "YouTube", visitors: 6200, clicks: 480, leads: 85, qualified: 55, accounts: 18, revenue: 27000 },
+      { category: "Stock Market", source: "Direct", visitors: 3100, clicks: 190, leads: 35, qualified: 20, accounts: 7, revenue: 10500 },
+      { category: "Mutual Funds", source: "Google Organic", visitors: 7400, clicks: 410, leads: 110, qualified: 72, accounts: 19, revenue: 28500 },
+      { category: "Mutual Funds", source: "YouTube", visitors: 3800, clicks: 220, leads: 52, qualified: 34, accounts: 9, revenue: 13500 },
+      { category: "Crypto", source: "Google Organic", visitors: 5200, clicks: 490, leads: 48, qualified: 24, accounts: 11, revenue: 16500 },
+      { category: "Crypto", source: "Meta Ads", visitors: 2900, clicks: 260, leads: 30, qualified: 14, accounts: 6, revenue: 9000 },
+      { category: "Courses", source: "YouTube", visitors: 4900, clicks: 240, leads: 80, qualified: 54, accounts: 14, revenue: 112000 },
+      { category: "Courses", source: "Meta Ads", visitors: 3600, clicks: 180, leads: 55, qualified: 34, accounts: 8, revenue: 64000 },
+      { category: "Courses", source: "Direct", visitors: 2400, clicks: 110, leads: 30, qualified: 18, accounts: 4, revenue: 28000 }
+    ];
+
+    const pageSampleData = [
+      { page: "/IPO/live-ipo-gmp.php", category: "Stock Market", visitors: 12400, qualified: 82, revenue: 42000 },
+      { page: "/financial-calculators/", category: "Mutual Funds", visitors: 8100, qualified: 76, revenue: 31500 },
+      { page: "/finowings-academy/", category: "Courses", visitors: 6800, qualified: 68, revenue: 144000 },
+      { page: "/Crypto-Currency/...", category: "Crypto", visitors: 5400, qualified: 28, revenue: 19500 },
+      { page: "/demat-accounts.php", category: "Stock Market", visitors: 4200, qualified: 45, revenue: 28500 }
+    ];
+
+    const partnerSampleData = [
+      { partner: "Demat Partner A (Sample)", category: "Stock Market", clicks: 980, accounts: 34, revenue: 51000 },
+      { partner: "Demat Partner B (Sample)", category: "Stock Market", clicks: 640, accounts: 19, revenue: 28500 },
+      { partner: "Mutual Fund Desk (Sample)", category: "Mutual Funds", clicks: 520, accounts: 24, revenue: 36000 },
+      { partner: "Crypto Partner (Sample)", category: "Crypto", clicks: 680, accounts: 15, revenue: 22500 },
+      { partner: "Finowings Courses (Internal)", category: "Courses", clicks: 300, accounts: 26, revenue: 204000 }
+    ];
+
+    const categoryFilter = document.getElementById("categoryFilter");
+    const sourceFilter = document.getElementById("sourceFilter");
+    let catChart = null;
+    let srcChart = null;
+    let lastFiltered = [];
+    let lastTotals = {};
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function updateDashboard() {
+      const cat = categoryFilter.value;
+      const src = sourceFilter.value;
+
+      lastFiltered = sampleRecords.filter((r) =>
+        (cat === "all" || r.category === cat) &&
+        (src === "all" || r.source === src)
+      );
+
+      lastTotals = lastFiltered.reduce((acc, r) => {
+        acc.visitors += r.visitors;
+        acc.clicks += r.clicks;
+        acc.leads += r.leads;
+        acc.qualified += r.qualified;
+        acc.accounts += r.accounts;
+        acc.revenue += r.revenue;
+        return acc;
+      }, { visitors: 0, clicks: 0, leads: 0, qualified: 0, accounts: 0, revenue: 0 });
+
+      const t = lastTotals;
+      document.getElementById("kpiVisitors").textContent = formatNum(t.visitors);
+      document.getElementById("kpiClicks").textContent = formatNum(t.clicks);
+      document.getElementById("kpiLeads").textContent = formatNum(t.leads);
+      document.getElementById("kpiQualified").textContent = formatNum(t.qualified);
+      document.getElementById("kpiRevenue").textContent = formatINR(t.revenue);
+
+      const leadPct = t.visitors > 0 ? ((t.leads / t.visitors) * 100).toFixed(2) : "0.00";
+      const qualPct = t.leads > 0 ? ((t.qualified / t.leads) * 100).toFixed(1) : "0.0";
+      document.getElementById("kpiLeadRate").textContent = `${leadPct}% visitor-to-lead (Sample)`;
+      document.getElementById("kpiQualRate").textContent = `${qualPct}% qualification rate (Sample)`;
+      document.getElementById("kpiAccounts").textContent = `${formatNum(t.accounts)} verified accounts/sales (Sample)`;
+
+      // Funnel bar
+      document.getElementById("fVisitors").textContent = formatNum(t.visitors);
+      document.getElementById("fClicks").textContent = formatNum(t.clicks);
+      document.getElementById("fLeads").textContent = formatNum(t.leads);
+      document.getElementById("fQual").textContent = formatNum(t.qualified);
+      document.getElementById("fAccts").textContent = formatNum(t.accounts);
+
+      const clickRate = t.visitors > 0 ? ((t.clicks / t.visitors) * 100).toFixed(1) : "0.0";
+      const clickToLead = t.clicks > 0 ? ((t.leads / t.clicks) * 100).toFixed(1) : "0.0";
+      const acctRate = t.qualified > 0 ? ((t.accounts / t.qualified) * 100).toFixed(1) : "0.0";
+      document.getElementById("fClickPct").textContent = `${clickRate}% of visitors`;
+      document.getElementById("fLeadPct").textContent = `${clickToLead}% of clicks`;
+      document.getElementById("fQualPct").textContent = `${qualPct}% of leads`;
+      document.getElementById("fAcctPct").textContent = `${acctRate}% of qualified`;
+
+      const categories = ["Stock Market", "Mutual Funds", "Crypto", "Courses"];
+      const catLeads = categories.map((c) => lastFiltered.filter((r) => r.category === c).reduce((s, r) => s + r.leads, 0));
+      const catQual = categories.map((c) => lastFiltered.filter((r) => r.category === c).reduce((s, r) => s + r.qualified, 0));
+
+      if (typeof Chart !== "undefined") {
+        if (catChart) catChart.destroy();
+        catChart = new Chart(document.getElementById("categoryChart").getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: categories,
+            datasets: [
+              { label: "Total Leads", data: catLeads, backgroundColor: "#cbd5e1", borderRadius: 6 },
+              { label: "Qualified Leads", data: catQual, backgroundColor: "#0b1f3a", borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { grid: { display: false } }, y: { beginAtZero: true } },
+            plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 14 } } }
+          }
+        });
+
+        const sources = ["Google Organic", "YouTube", "Meta Ads", "Direct"];
+        const srcRev = sources.map((s) => lastFiltered.filter((r) => r.source === s).reduce((sum, r) => sum + r.revenue, 0));
+
+        if (srcChart) srcChart.destroy();
+        srcChart = new Chart(document.getElementById("sourceChart").getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: sources,
+            datasets: [{
+              label: "Attributed Revenue (₹)",
+              data: srcRev,
+              backgroundColor: ["#0b1f3a", "#2563eb", "#10b981", "#64748b"],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { callback: (v) => "₹" + (v >= 1000 ? (v / 1000) + "k" : v) } },
+              y: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      const filteredPages = pageSampleData.filter((p) => cat === "all" || p.category === cat);
+      document.getElementById("pageTableBody").innerHTML = filteredPages.map((p) => `
+        <tr class="hover:bg-slate-50/90">
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${p.page}</td>
+          <td class="py-2.5 px-3 text-slate-500">${p.category}</td>
+          <td class="py-2.5 px-3 text-right">${formatNum(p.visitors)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${formatNum(p.qualified)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#0b1f3a]">${formatINR(p.revenue)}</td>
+        </tr>
+      `).join("");
+
+      const filteredPartners = partnerSampleData.filter((p) => cat === "all" || p.category === cat);
+      document.getElementById("partnerTableBody").innerHTML = filteredPartners.map((p) => {
+        const conv = p.clicks > 0 ? ((p.accounts / p.clicks) * 100).toFixed(1) : "0.0";
+        return `
+          <tr class="hover:bg-slate-50/90">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${p.partner}</td>
+            <td class="py-2.5 px-3 text-right text-slate-500">${formatNum(p.clicks)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${formatNum(p.accounts)}</td>
+            <td class="py-2.5 px-3 text-right">${conv}%</td>
+            <td class="py-2.5 px-3 text-right font-bold text-[#0b1f3a]">${formatINR(p.revenue)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportCsvReport() {
+      const cat = categoryFilter.value;
+      const src = sourceFilter.value;
+      const lines = [
+        ["Finowings BI Dashboard Report (ILLUSTRATIVE SAMPLE DATA ONLY - NOT REAL FINOWINGS METRICS)"],
+        ["Filter Category", cat, "Filter Source", src],
+        [],
+        ["SUMMARY KPIs (SAMPLE)", "Value", "Source"],
+        ["Monthly Visitors", lastTotals.visitors, "GA4"],
+        ["Outbound / CTA Clicks (Intent Only)", lastTotals.clicks, "GA4"],
+        ["Total Leads", lastTotals.leads, "CRM"],
+        ["Qualified Leads", lastTotals.qualified, "CRM"],
+        ["Verified Accounts / Sales", lastTotals.accounts, "Partner + CRM"],
+        ["Attributed Revenue (INR)", lastTotals.revenue, "Partner + CRM"],
+        [],
+        ["CATEGORY x SOURCE BREAKDOWN (SAMPLE)"],
+        ["Category", "Traffic Source", "Visitors", "Outbound Clicks", "Total Leads", "Qualified Leads", "Verified Accounts", "Attributed Revenue (INR)"]
+      ];
+
+      lastFiltered.forEach((r) => {
+        lines.push([r.category, r.source, r.visitors, r.clicks, r.leads, r.qualified, r.accounts, r.revenue]);
+      });
+
+      const csvContent = lines.map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+      ).join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "finowings_bi_sample_report.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded finowings_bi_sample_report.csv");
+    }
+
+    categoryFilter.addEventListener("change", updateDashboard);
+    sourceFilter.addEventListener("change", updateDashboard);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      categoryFilter.value = "all";
+      sourceFilter.value = "all";
+      updateDashboard();
+    });
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsvReport);
+
+    window.addEventListener("load", updateDashboard);
+  </script>
+</body>
+</html>
