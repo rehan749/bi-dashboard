@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finowings BI and Attribution Dashboard</title>
+<meta name="claude:search" content="Interactive business intelligence dashboard for a finance education site with sample data. Shows a radial funnel, doughnut, gauge, radar and trend charts for visitors, leads, qualified leads and attributed revenue. Filter by category and traffic source. Looks like a dark analytics console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f6f5f0;--surf:#fff;--surf2:#f2f0e7;--line:#e4e0d0;--ink:#273158;--mute:#6b7190;--c1:#cf9c0a;--c2:#273158;--c3:#6b7bbd;--c4:#e9c867;--c5:#a3acd2;--glow:rgba(39,49,88,.10);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(900px 400px at 10% -10%,var(--glow),transparent),radial-gradient(700px 400px at 100% 0,rgba(207,156,10,.12),transparent)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:14px;background:conic-gradient(from 200deg,var(--c1),var(--c2),var(--c4),var(--c1));display:grid;place-items:center;font-weight:800;color:#fff;box-shadow:0 8px 24px var(--glow)}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:12px;color:var(--mute);margin-top:2px}
+.badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(207,156,10,.14);color:#8a6600;border:1px solid rgba(207,156,10,.45)}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:16px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp b{font-size:12px;color:var(--mute);font-weight:600;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--surf2);color:var(--ink);font:600 12px 'Manrope',sans-serif;padding:7px 12px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--c2)}
+.chip:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.chip.on{background:var(--c2);border-color:var(--c2);color:#fff}
+.note{margin-left:auto;font-size:11.5px;color:var(--mute);max-width:420px;line-height:1.45}
+.grid{display:grid;gap:16px}
+.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-bottom:16px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0;box-shadow:0 8px 24px rgba(39,49,88,.06)}
+.card h2{font-size:14px;margin:0;font-weight:700}
+.card p.d{font-size:12px;color:var(--mute);margin:3px 0 14px}
+.rings{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center}
+.rings svg{width:min(250px,100%);height:auto}
+.leg{display:grid;gap:9px;flex:1;min-width:190px}
+.leg div{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.leg span.v{margin-left:auto;font-weight:800}
+.leg span.p{color:var(--mute);font-size:11px;width:74px;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surf2);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.kpi small{font-size:11.5px;color:var(--mute);font-weight:600;display:block}
+.kpi strong{font-size:24px;font-weight:800;letter-spacing:-.02em;display:block;margin:6px 0 2px}
+.kpi em{font-style:normal;font-size:11px;color:var(--mute)}
+.kpi i{position:absolute;left:0;top:0;bottom:0;width:4px}
+.kpi.rev{background:linear-gradient(135deg,#273158,#3d4b86);color:#fff}
+.kpi.rev small,.kpi.rev em{color:#d9dcff}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+.row2{grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-bottom:16px}
+.row2b{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cv{position:relative;height:250px}
+.gauge{position:relative;height:200px}
+.gtxt{position:absolute;left:0;right:0;bottom:12px;text-align:center}
+.gtxt b{font-size:34px;font-weight:800;display:block;line-height:1}
+.gtxt span{font-size:11.5px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:11.5px;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.r,td.r{text-align:right}
+.mini{display:inline-block;width:70px;height:6px;border-radius:9px;background:var(--surf2);vertical-align:middle;margin-left:8px;overflow:hidden}
+.mini i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:9px}
+footer{font-size:11.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+@media (max-width:1000px){.hero,.row2,.row3,.row2b{grid-template-columns:minmax(0,1fr)}.note{margin-left:0}}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">FW</div><div><h1>Finowings BI and Attribution</h1><div class="sub">GA4 + CRM + authorised partner revenue pipeline</div></div></div>
+  <span class="badge">Sample data demo</span>
+</header>
+
+<section class="bar" aria-label="Filters">
+  <div class="grp" id="catChips"><b>Category</b></div>
+  <div class="grp" id="srcChips"><b>Source</b></div>
+  <div class="note"><strong>Attribution rule:</strong> all numbers are illustrative. GA4 clicks show intent only and are never counted as verified accounts or revenue (CRM + partner reports).</div>
+</section>
+
+<section class="grid hero">
+  <div class="card">
+    <h2>Radial funnel</h2>
+    <p class="d">Each ring shows the share that moved on from the step before</p>
+    <div class="rings"><svg id="rings" viewBox="0 0 240 240" role="img" aria-label="Radial funnel"></svg><div class="leg" id="leg"></div></div>
+  </div>
+  <div class="card">
+    <h2>Key numbers</h2>
+    <p class="d">Updates with the filters above</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</section>
+
+<section class="grid row3">
+  <div class="card"><h2>Revenue by category</h2><p class="d">Share of attributed revenue</p><div class="cv"><canvas id="cDonut"></canvas></div></div>
+  <div class="card"><h2>Qualification rate</h2><p class="d">Qualified leads out of total leads</p>
+    <div class="gauge"><canvas id="cGauge"></canvas><div class="gtxt"><b id="gVal">0%</b><span id="gSub"></span></div></div>
+    <div style="font-size:12px;color:var(--mute);margin-top:10px" id="gExtra"></div></div>
+  <div class="card"><h2>Source quality</h2><p class="d">Step conversion rate by traffic source</p><div class="cv"><canvas id="cRadar"></canvas></div></div>
+</section>
+
+<section class="grid row2">
+  <div class="card"><h2>Six-month trend</h2><p class="d">Revenue (left) and qualified leads (right), scaled to the current filter</p><div class="cv" style="height:280px"><canvas id="cTrend"></canvas></div></div>
+  <div class="card"><h2>Leads vs qualified leads</h2><p class="d">By category</p><div class="cv" style="height:280px"><canvas id="cBar"></canvas></div></div>
+</section>
+
+<section class="grid row2b">
+  <div class="card"><h2>Top pages and blogs</h2><p class="d">Contribution to qualified leads and revenue</p>
+    <div class="scroll"><table><thead><tr><th>Page</th><th>Category</th><th class="r">Visitors</th><th class="r">Qualified</th><th class="r">Revenue</th></tr></thead><tbody id="tPages"></tbody></table></div></div>
+  <div class="card"><h2>Partner attribution</h2><p class="d">GA4 clicks kept apart from verified accounts</p>
+    <div class="scroll"><table><thead><tr><th>Partner</th><th class="r">Clicks</th><th class="r">Verified</th><th class="r">Conversion</th><th class="r">Revenue</th></tr></thead><tbody id="tPartners"></tbody></table></div></div>
+</section>
+
+<footer>All figures are illustrative sample data. A live version needs GA4, CRM and authorised partner feeds.</footer>
+</div>
+
+<script>
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const num=n=>Math.round(n).toLocaleString("en-IN");
+const R=[
+{c:"Stock Market",s:"Google Organic",v:8500,k:540,l:95,q:60,a:22,r:33000},
+{c:"Stock Market",s:"YouTube",v:6200,k:480,l:85,q:55,a:18,r:27000},
+{c:"Stock Market",s:"Direct",v:3100,k:190,l:35,q:20,a:7,r:10500},
+{c:"Mutual Funds",s:"Google Organic",v:7400,k:410,l:110,q:72,a:19,r:28500},
+{c:"Mutual Funds",s:"YouTube",v:3800,k:220,l:52,q:34,a:9,r:13500},
+{c:"Crypto",s:"Google Organic",v:5200,k:490,l:48,q:24,a:11,r:16500},
+{c:"Crypto",s:"Meta Ads",v:2900,k:260,l:30,q:14,a:6,r:9000},
+{c:"Courses",s:"YouTube",v:4900,k:240,l:80,q:54,a:14,r:112000},
+{c:"Courses",s:"Meta Ads",v:3600,k:180,l:55,q:34,a:8,r:64000},
+{c:"Courses",s:"Direct",v:2400,k:110,l:30,q:18,a:4,r:28000}];
+const PAGES=[
+{p:"/IPO/live-ipo-gmp.php",c:"Stock Market",v:12400,q:82,r:42000},
+{p:"/financial-calculators/",c:"Mutual Funds",v:8100,q:76,r:31500},
+{p:"/finowings-academy/",c:"Courses",v:6800,q:68,r:144000},
+{p:"/Crypto-Currency/...",c:"Crypto",v:5400,q:28,r:19500},
+{p:"/demat-accounts.php",c:"Stock Market",v:4200,q:45,r:28500}];
+const PARTNERS=[
+{n:"Demat Partner A (sample)",c:"Stock Market",k:980,a:34,r:51000},
+{n:"Demat Partner B (sample)",c:"Stock Market",k:640,a:19,r:28500},
+{n:"Mutual Fund Desk (sample)",c:"Mutual Funds",k:520,a:24,r:36000},
+{n:"Crypto Partner (sample)",c:"Crypto",k:680,a:15,r:22500},
+{n:"Finowings Courses (internal)",c:"Courses",k:300,a:26,r:204000}];
+const CATS=["Stock Market","Mutual Funds","Crypto","Courses"];
+const SRCS=["Google Organic","YouTube","Meta Ads","Direct"];
+const MONTHS=["Jul","Aug","Sep","Oct","Nov","Dec"];
+const SHAPE=[.62,.7,.78,.85,.93,1];
+let cat="all",src="all",charts={};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const sum=(rows,k)=>rows.reduce((t,r)=>t+r[k],0);
+const pct=(a,b)=>b>0?a/b*100:0;
+
+function chips(id,items,key){
+  const box=document.getElementById(id);
+  ["all",...items].forEach(v=>{
+    const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.v=v;
+    b.textContent=v==="all"?"All":v;
+    b.onclick=()=>{ if(key==="cat")cat=v; else src=v; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.v===v)); render(); };
+    if(v==="all")b.classList.add("on");
+    box.appendChild(b);
+  });
+}
+chips("catChips",CATS,"cat");chips("srcChips",SRCS,"src");
+
+function mk(id,cfg){ if(charts[id])charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
+
+function render(){
+  const rows=R.filter(r=>(cat==="all"||r.c===cat)&&(src==="all"||r.s===src));
+  const T={v:sum(rows,"v"),k:sum(rows,"k"),l:sum(rows,"l"),q:sum(rows,"q"),a:sum(rows,"a"),r:sum(rows,"r")};
+  const c=[css("--c1"),css("--c2"),css("--c3"),css("--c4"),css("--c5")];
+  const mute=css("--mute"),line=css("--line"),surf=css("--surf");
+  Chart.defaults.color=mute;Chart.defaults.font.family="Manrope, system-ui, sans-serif";Chart.defaults.font.size=11;
+
+  // KPIs
+  const K=[["Monthly visitors",num(T.v),"GA4 unique users",c[4]],["Outbound clicks",num(T.k),"Intent only, not accounts",c[2]],["Total leads",num(T.l),pct(T.l,T.v).toFixed(2)+"% of visitors",c[1]],["Qualified leads",num(T.q),pct(T.q,T.l).toFixed(1)+"% of leads",c[0]],["Verified accounts",num(T.a),pct(T.a,T.q).toFixed(1)+"% of qualified",c[3]]];
+  document.getElementById("kpis").innerHTML=K.map(x=>`<div class="kpi"><i style="background:${x[3]}"></i><small>${x[0]}</small><strong>${x[1]}</strong><em>${x[2]}</em></div>`).join("")+
+   `<div class="kpi rev"><small>Attributed revenue</small><strong>${inr(T.r)}</strong><em>Partner + CRM</em></div>`;
+
+  // Radial funnel
+  const steps=[["Visitors",T.v,100,c[4]],["Intent clicks",T.k,pct(T.k,T.v),c[2]],["Total leads",T.l,pct(T.l,T.k),c[1]],["Qualified",T.q,pct(T.q,T.l),c[0]],["Verified accts",T.a,pct(T.a,T.q),c[3]]];
+  let svg="";
+  steps.forEach((s,i)=>{
+    const rad=108-i*19,L=2*Math.PI*rad,f=Math.min(s[2],100)/100*L;
+    svg+=`<circle cx="120" cy="120" r="${rad}" fill="none" stroke="${line}" stroke-width="12" opacity=".55"/>
+    <circle cx="120" cy="120" r="${rad}" fill="none" stroke="${s[3]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${f} ${L}" transform="rotate(-90 120 120)"/>`;
+  });
+  svg+=`<text x="120" y="118" text-anchor="middle" font-size="22" font-weight="800" fill="${css("--ink")}">${pct(T.a,T.v).toFixed(2)}%</text><text x="120" y="136" text-anchor="middle" font-size="10" fill="${mute}">visitor to account</text>`;
+  document.getElementById("rings").innerHTML=svg;
+  document.getElementById("leg").innerHTML=steps.map((s,i)=>`<div><span class="dot" style="background:${s[3]}"></span>${s[0]}<span class="v">${num(s[1])}</span><span class="p">${i?s[2].toFixed(1)+"% of prev":"100%"}</span></div>`).join("");
+
+  // Donut by category
+  const catRev=CATS.map(x=>sum(rows.filter(r=>r.c===x),"r"));
+  mk("cDonut",{type:"doughnut",data:{labels:CATS,datasets:[{data:catRev,backgroundColor:[c[4],c[1],c[2],c[1+1]].map((_,i)=>[c[4],c[0],c[2],c[1]][i]),borderColor:surf,borderWidth:4,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:x=>" "+x.label+": "+inr(x.raw)}}}}});
+
+  // Gauge
+  const qr=pct(T.q,T.l);
+  mk("cGauge",{type:"doughnut",data:{datasets:[{data:[qr,100-qr],backgroundColor:[c[0],line],borderWidth:0,borderRadius:[10,0]}]},
+    options:{responsive:true,maintainAspectRatio:false,rotation:-90,circumference:180,cutout:"78%",plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  document.getElementById("gVal").textContent=qr.toFixed(1)+"%";
+  document.getElementById("gSub").textContent=num(T.q)+" of "+num(T.l)+" leads";
+  document.getElementById("gExtra").textContent="Account rate: "+pct(T.a,T.q).toFixed(1)+"% of qualified leads became verified accounts.";
+
+  // Radar by source
+  const rcols=[c[0],c[1],c[2],c[4]];
+  const rd=SRCS.map((s,i)=>{const x=R.filter(r=>r.s===s&&(cat==="all"||r.c===cat));const t={v:sum(x,"v"),k:sum(x,"k"),l:sum(x,"l"),q:sum(x,"q"),a:sum(x,"a")};
+    return {label:s,data:[pct(t.k,t.v),pct(t.l,t.k),pct(t.q,t.l),pct(t.a,t.q)],borderColor:rcols[i],backgroundColor:rcols[i]+"26",pointBackgroundColor:rcols[i],borderWidth:2,hidden:src!=="all"&&src!==s};});
+  mk("cRadar",{type:"radar",data:{labels:["Click rate","Lead rate","Qualify rate","Account rate"],datasets:rd},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{beginAtZero:true,grid:{color:line},angleLines:{color:line},ticks:{display:false},pointLabels:{font:{size:11,weight:"600"}}}},plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:x=>" "+x.dataset.label+": "+x.raw.toFixed(1)+"%"}}}}});
+
+  // Trend
+  const g=T.r?1:0;
+  mk("cTrend",{type:"line",data:{labels:MONTHS,datasets:[
+    {label:"Revenue",data:SHAPE.map(s=>T.r*s*g),borderColor:c[1],backgroundColor:c[1]+"2e",fill:true,tension:.4,pointRadius:3,yAxisID:"y"},
+    {label:"Qualified leads",data:SHAPE.map(s=>T.q*s*g),borderColor:c[0],tension:.4,pointRadius:3,borderDash:[5,4],yAxisID:"y1"}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      scales:{x:{grid:{display:false}},y:{grid:{color:line},ticks:{callback:v=>"₹"+(v>=1000?Math.round(v/1000)+"k":v)}},y1:{position:"right",grid:{display:false},ticks:{callback:v=>Math.round(v)}}},
+      plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:x=>" "+x.dataset.label+": "+(x.datasetIndex?num(x.raw):inr(x.raw))}}}}});
+
+  // Bars
+  mk("cBar",{type:"bar",data:{labels:CATS,datasets:[
+    {label:"Total leads",data:CATS.map(x=>sum(rows.filter(r=>r.c===x),"l")),backgroundColor:c[1]+"88",borderRadius:8},
+    {label:"Qualified leads",data:CATS.map(x=>sum(rows.filter(r=>r.c===x),"q")),backgroundColor:c[0],borderRadius:8}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:line}}},plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}}}}});
+
+  // Tables
+  const pg=PAGES.filter(p=>cat==="all"||p.c===cat),pmax=Math.max(1,...pg.map(p=>p.r));
+  document.getElementById("tPages").innerHTML=pg.map(p=>`<tr><td><strong>${p.p}</strong></td><td>${p.c}</td><td class="r">${num(p.v)}</td><td class="r">${num(p.q)}</td><td class="r"><strong>${inr(p.r)}</strong><span class="mini"><i style="width:${p.r/pmax*100}%"></i></span></td></tr>`).join("");
+  const pt=PARTNERS.filter(p=>cat==="all"||p.c===cat),tmax=Math.max(1,...pt.map(p=>p.r));
+  document.getElementById("tPartners").innerHTML=pt.map(p=>`<tr><td><strong>${p.n}</strong></td><td class="r">${num(p.k)}</td><td class="r">${num(p.a)}</td><td class="r">${pct(p.a,p.k).toFixed(1)}%</td><td class="r"><strong>${inr(p.r)}</strong><span class="mini"><i style="width:${p.r/tmax*100}%"></i></span></td></tr>`).join("");
+}
+window.addEventListener("load",render);
+
+</script>
+</body>
+</html>
